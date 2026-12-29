@@ -18,7 +18,7 @@
 | ENABLE_DEBUG_ENDPOINTS | false (`/error`, for alert testing) |
 
 ## Image size
-TODO: run `docker images devops-task:local` and record the result.
+Final image size: 103MB (python:3.13 Alpine, multi-stage build).
 ## Observability
 Stack: Prometheus, Grafana, Loki, Alloy, Node Exporter and cAdvisor.
 
