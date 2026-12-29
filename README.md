@@ -19,3 +19,33 @@
 
 ## Image size
 TODO: run `docker images devops-task:local` and record the result.
+## Observability
+Stack: Prometheus, Grafana, Loki, Alloy, Node Exporter and cAdvisor.
+
+    cp .env.example .env    # set your own Grafana password
+    docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d --build
+
+Open http://localhost:3000, log in as `admin` and go to Dashboards.
+Alert thresholds, log labels and container privileges: [docs/observability.md](docs/observability.md).
+
+### Application
+![Application dashboard](docs/application.png)
+
+### Host
+![Host dashboard](docs/host.png)
+
+### Containers
+![Containers dashboard](docs/containers.png)
+
+The Containers dashboard showed Grafana near its 512 MB memory limit, so I raised it to 1 GB.
+
+### Investigating an error spike
+1. On the Application dashboard, find when the error ratio rose and zoom into that time.
+2. Use "Errors by path" to find the failing route.
+3. Filter the logs: `{service="app", level="ERROR"}`, then read the exception.
+4. Check the Host and Containers dashboards for resource pressure at the same time.
+
+## Dashboards
+![Application](docs/application.png)
+![Containers](docs/containers.png)
+![Host](docs/host.png)

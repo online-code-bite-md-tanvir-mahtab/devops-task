@@ -1,0 +1,29 @@
+groups:
+  - name: service
+    rules:
+      - alert: AppDown
+        expr: up{job="app"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "App is not answering scrapes"}
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="app",status=~"5.."}[5m]))
+            / sum(rate(http_requests_total{job="app"}[5m])) > 0.05
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "More than 5% of requests are failing"}
+      - alert: HostDiskHigh
+        expr: |
+          100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) > 80
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Disk {{ $labels.mountpoint }} is above 80%"}
+      - alert: ContainerMemoryHigh
+        expr: |
+          container_memory_working_set_bytes{name!=""}
+            / (container_spec_memory_limit_bytes{name!=""} > 0) > 0.85
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "{{ $labels.name }} is above 85% of its memory limit"}
