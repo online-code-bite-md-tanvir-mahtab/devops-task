@@ -1,4 +1,5 @@
 FROM python:3.13.18-alpine3.24 AS builder
+WORKDIR /build
 COPY requirements.txt .
 RUN python -m venv /venv && /venv/bin/pip install --no-cache-dir -r requirements.txt \
     && /venv/bin/pip uninstall -y pip
