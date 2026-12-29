@@ -7,3 +7,4 @@ coverage.xml
 *.tfstate*
 *.tfvars
 health_log.txt*
+k8s/secret.env

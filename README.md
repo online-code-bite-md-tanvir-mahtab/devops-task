@@ -49,3 +49,27 @@ The Containers dashboard showed Grafana near its 512 MB memory limit, so I raise
 ![Application](docs/application.png)
 ![Containers](docs/containers.png)
 ![Host](docs/host.png)
+
+
+## Kubernetes rolling update and rollback
+Setup and manifests: [k8s/README.md](k8s/README.md). A pod in the cluster sent
+requests to the Service throughout.
+
+```
+$ kubectl -n devops-task set image deploy/app app=devops-task:0.2.0
+deployment.apps/app image updated
+$ kubectl -n devops-task rollout status deploy/app
+deployment "app" successfully rolled out
+$ kubectl -n devops-task logs loop --tail=1
+{"message":"Hello from DevOps Task!","status":"running","version":"0.2.0"}
+
+$ kubectl -n devops-task rollout undo deploy/app
+deployment.apps/app rolled back
+$ kubectl -n devops-task rollout status deploy/app
+deployment "app" successfully rolled out
+$ kubectl -n devops-task logs loop --tail=1
+{"message":"Hello from DevOps Task!","status":"running","version":"0.1.0"}
+
+$ kubectl -n devops-task logs loop | grep -c FAILED
+0
+```
